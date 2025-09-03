@@ -371,13 +371,28 @@ const EditPipeline = ({ token, pipelineData, onSuccess, prefix }) => {
     setIsSubmitting(true);
 
     try {
+      // 🔹 Get the latest pipeline data from server to ensure we have current platformAuthModel
+      const latestPipelineResponse = await fetch(`https://api.mediafusion.ai/api/pipelines/getUserPipelines`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      
+      let currentPlatformAuthModel = pipelineData.platformAuthModel;
+      if (latestPipelineResponse.ok) {
+        const latestData = await latestPipelineResponse.json();
+        const latestPipeline = latestData?.Pipelines?.find(p => p.pipelineID === pipelineData.pipelineID);
+        if (latestPipeline?.platformAuthModel) {
+          currentPlatformAuthModel = latestPipeline.platformAuthModel;
+          console.log("🔹 Using latest platformAuthModel from server:", currentPlatformAuthModel);
+        }
+      }
+
       // Preserve the authorization and status fields AND platformAuthModel
       const updatedFormData = {
         ...formData,
         productWebsiteLink: formData.productWebsiteLink ?? pipelineData.productWebsiteLink ?? "",
         isAuthorized: pipelineData.isAuthorized, // Preserve authorization
         pipelineAutoPublishStatus: pipelineData.pipelineAutoPublishStatus, // Preserve status
-        platformAuthModel: pipelineData.platformAuthModel // 🔹 PRESERVE platformAuthModel
+        platformAuthModel: currentPlatformAuthModel // 🔹 PRESERVE latest platformAuthModel
       };
 
       const result = await updatePipeline({

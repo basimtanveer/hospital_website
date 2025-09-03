@@ -848,9 +848,28 @@ export const updatePipeline = async ({ token, formData, pipelineID, toast, pipel
       return { success: false };
     }
 
-    // Load existing pipeline from localStorage
-    const existingPipelineRaw = localStorage.getItem(`pipeline_${pipelineID}`);
-    const existingPipeline = existingPipelineRaw ? JSON.parse(existingPipelineRaw) : {};
+    // 🔹 Fetch current pipeline data from server instead of localStorage
+    let existingPipeline = {};
+    try {
+      const response = await fetch(`https://api.mediafusion.ai/api/pipelines/getUserPipelines`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const currentPipeline = data?.Pipelines?.find(p => p.pipelineID === pipelineID);
+        if (currentPipeline) {
+          existingPipeline = currentPipeline;
+          console.log("🔹 Fetched existing pipeline from server:", existingPipeline);
+          console.log("🔹 Current platformAuthModel:", existingPipeline.platformAuthModel);
+        }
+      }
+    } catch (fetchError) {
+      console.warn("Failed to fetch current pipeline data, using localStorage fallback:", fetchError);
+      // Fallback to localStorage if server fetch fails
+      const existingPipelineRaw = localStorage.getItem(`pipeline_${pipelineID}`);
+      existingPipeline = existingPipelineRaw ? JSON.parse(existingPipelineRaw) : {};
+    }
 
     // Normalize tags
     let tagsArray = [];
@@ -892,6 +911,10 @@ export const updatePipeline = async ({ token, formData, pipelineID, toast, pipel
       voiceModelConfig = defaultVoiceModels[formData.selectVoice] || existingPipeline.customVoiceModel || defaultVoiceModels["Male"];
     }
 
+    // 🔹 Debug logging
+    console.log("🔹 existingPipeline.platformAuthModel:", existingPipeline.platformAuthModel);
+    console.log("🔹 formData.platformAuthModel:", formData.platformAuthModel);
+
     const jsonPayload = {
       ...existingPipeline, // keep everything as is
       pipelineID,
@@ -929,7 +952,7 @@ export const updatePipeline = async ({ token, formData, pipelineID, toast, pipel
         : existingPipeline.pipelineAutoPublishStatus,
 
       // 🔹 PRESERVE platformAuthModel - This is the key fix
-      platformAuthModel: existingPipeline.platformAuthModel || {
+      platformAuthModel: formData.platformAuthModel || existingPipeline.platformAuthModel || {
         accessToken: "",
         refreshToken: "",
         tokenExpiry: 0
@@ -966,6 +989,10 @@ export const updatePipeline = async ({ token, formData, pipelineID, toast, pipel
       episodeModel: formData.episodeModel ?? existingPipeline.episodeModel ?? { episodesList: [] },
       lastExecutionTime: Math.floor(Date.now() / 1000),
     };
+
+    // 🔹 Debug final payload
+    console.log("🔹 Final jsonPayload.platformAuthModel:", jsonPayload.platformAuthModel);
+    console.log("🔹 Final jsonPayload.isAuthorized:", jsonPayload.isAuthorized);
 
     const response = await fetch(
       "https://api.mediafusion.ai/api/pipelines/createOrUpdatePipeline",
