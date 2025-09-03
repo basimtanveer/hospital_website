@@ -66,7 +66,9 @@ A modern, responsive business website built with React.js, showcasing profession
 ```
 src/
 ├── components/
-│   └── Layout.jsx          # Main layout with navigation and footer
+│   ├── Layout.jsx          # Main layout with navigation and footer
+│   ├── Button.jsx          # Reusable button component
+│   └── Loading.jsx         # Loading component
 ├── context/
 │   └── ThemeContext.jsx    # Theme management context
 ├── pages/
@@ -78,20 +80,28 @@ src/
 ├── App.jsx                # Main app component
 ├── main.jsx              # App entry point
 └── index.css             # Global styles with Tailwind
+postcss.config.js          # PostCSS config with inline Tailwind settings
 ```
 
 ## Customization
 
 ### Colors
-Update the primary color scheme in `tailwind.config.js`:
+Update the primary color scheme in `postcss.config.js` within the Tailwind configuration:
 
 ```javascript
-colors: {
-  primary: {
-    50: '#eff6ff',
-    500: '#3b82f6',
-    600: '#2563eb',
-    // ... more shades
+'@tailwindcss/postcss': {
+  // ... other config
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          50: '#eff6ff',
+          500: '#3b82f6',
+          600: '#2563eb',
+          // ... more shades
+        }
+      }
+    }
   }
 }
 ```

@@ -81,6 +81,12 @@ VITE_CONTACT_EMAIL=your-email@domain.com
 VITE_GOOGLE_ANALYTICS_ID=GA_MEASUREMENT_ID
 ```
 
+## Tailwind Configuration
+
+This project uses Tailwind CSS configured directly in `postcss.config.js` without a separate config file. All Tailwind settings including colors, fonts, and animations are defined inline within the PostCSS configuration.
+
+To modify Tailwind settings, edit the `@tailwindcss/postcss` section in `postcss.config.js`.
+
 ## Custom Domain Setup
 
 ### For Vercel:
