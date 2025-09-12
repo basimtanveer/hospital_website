@@ -83,7 +83,7 @@ const Dashboard = () => {
   const currentStats = stats[role] || stats.player;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-4 lg:p-6">
       {/* Welcome Header */}
       <motion.div
         initial={{ y: -20 }}
@@ -95,21 +95,21 @@ const Dashboard = () => {
       </motion.div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {currentStats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <Card key={index} className="stat-card hover:shadow-lg transition-shadow cursor-pointer">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">
+            <Card key={index} className="stat-card h-full min-h-[120px] hover:shadow-lg transition-shadow cursor-pointer">
+              <CardHeader className="flex flex-row items-center justify-between pb-3 pt-4 px-4">
+                <CardTitle className="text-sm font-medium text-gray-600 flex-1">
                   {stat.title}
                 </CardTitle>
-                <div className={`p-2 rounded-lg bg-gradient-to-r ${stat.color}`}>
+                <div className={`p-2 rounded-lg bg-gradient-to-r ${stat.color} flex-shrink-0 ml-2`}>
                   <Icon className="h-4 w-4 text-white" />
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
+              <CardContent className="pt-0 px-4 pb-4">
+                <div className="text-2xl font-bold mb-1">{stat.value}</div>
                 <p className={`text-xs ${stat.change.startsWith('+') ? 'text-green-600' : stat.change.startsWith('-') ? 'text-red-600' : 'text-blue-600'}`}>
                   {stat.change} from last month
                 </p>
@@ -122,13 +122,13 @@ const Dashboard = () => {
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Matches Trend */}
-        <Card className="chart-card">
+        <Card className="chart-card h-full">
           <CardHeader>
             <CardTitle>Matches Trend</CardTitle>
             <CardDescription>Monthly matches and wins</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+          <CardContent className="pb-4">
+            <ResponsiveContainer width="100%" height={300} minHeight={300}>
               <AreaChart data={monthlyMatchesData}>
                 <defs>
                   <linearGradient id="colorMatches" x1="0" y1="0" x2="0" y2="1">
@@ -153,13 +153,13 @@ const Dashboard = () => {
         </Card>
 
         {/* Player Performance */}
-        <Card className="chart-card">
+        <Card className="chart-card h-full">
           <CardHeader>
             <CardTitle>Top Players</CardTitle>
             <CardDescription>Runs and wickets performance</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+          <CardContent className="pb-4">
+            <ResponsiveContainer width="100%" height={300} minHeight={300}>
               <BarChart data={playerPerformanceData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" angle={-45} textAnchor="end" height={80} />
@@ -175,13 +175,13 @@ const Dashboard = () => {
 
         {/* Club Distribution */}
         {role === 'superadmin' && (
-          <Card className="chart-card">
+          <Card className="chart-card h-full">
             <CardHeader>
               <CardTitle>Club Distribution</CardTitle>
               <CardDescription>Players across clubs</CardDescription>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+            <CardContent className="pb-4">
+              <ResponsiveContainer width="100%" height={300} minHeight={300}>
                 <PieChart>
                   <Pie
                     data={clubDistributionData}
@@ -206,13 +206,13 @@ const Dashboard = () => {
 
         {/* Revenue Chart */}
         {(role === 'superadmin' || role === 'admin') && (
-          <Card className="chart-card">
+          <Card className="chart-card h-full">
             <CardHeader>
               <CardTitle>Revenue Overview</CardTitle>
               <CardDescription>Monthly revenue trends</CardDescription>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+            <CardContent className="pb-4">
+              <ResponsiveContainer width="100%" height={300} minHeight={300}>
                 <LineChart data={revenueData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
